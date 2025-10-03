@@ -1,0 +1,59 @@
+#include <SoftwareSerial.h>
+#include <DFRobotDFPlayerMini.h>
+
+// Connect DFPlayer Mini TX to D9, RX to D10
+SoftwareSerial mp3Serial(10, 9); // RX, TX
+DFRobotDFPlayerMini player;
+
+void setup() {
+  Serial.begin(9600);
+  mp3Serial.begin(9600);
+
+  if (!player.begin(mp3Serial)) {
+    Serial.println("DFPlayer Mini not detected.");
+    while (true); // Halt if not connected
+  }
+  Serial.println("DFPlayer Mini ready.");
+  player.volume(25); // Set volume (0 to 30)
+
+  
+// Initialize analog input pins for 4 flex sensors
+  pinMode(A0, INPUT); // Thumb
+  pinMode(A1, INPUT); // Index
+  pinMode(A2, INPUT); // Middle
+  pinMode(A3, INPUT); // Ring
+}
+
+void loop() {
+  int thumb        = analogRead(A0);
+  int indexFinger  = analogRead(A1);
+  int middleFinger = analogRead(A2);
+  int ringFinger   = analogRead(A3);
+
+  Serial.print("Thumb: "); Serial.print(thumb);
+  Serial.print(" | Index: "); Serial.print(indexFinger);
+  Serial.print(" | Middle: "); Serial.print(middleFinger);
+  Serial.print(" | Ring: "); Serial.println(ringFinger);
+
+
+ // Play audio based on gestures (adjust thresholds as needed)
+  if (thumb < 750) {
+    Serial.println("Gesture: Thumb bent");
+    player.play(1); // Plays 0001.mp3 stored in SD card
+    delay(1000);
+  } else if (indexFinger < 750) {
+    Serial.println("Gesture: Index bent");
+    player.play(2); // Plays 0002.mp3  stored in SD card
+    delay(1000);
+  } else if (middleFinger < 750) {
+    Serial.println("Gesture: Middle bent");
+    player.play(3); // Plays 0003.mp3  stored in SD card
+    delay(1000);
+  } else if (ringFinger < 750) {
+    Serial.println("Gesture: Ring bent");
+    player.play(4); // Plays 0004.mp3  stored in SD card
+    delay(1000);
+  }
+
+  delay(300); // Delay to avoid repeated plays
+}
